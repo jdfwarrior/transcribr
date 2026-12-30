@@ -1,0 +1,76 @@
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version number without v (for example 0.1.0)"
+        type: string
+        required: true
+
+concurrency: transcribr-release
+permissions:
+  contents: read
+env:
+  VERSION: ${{ inputs.version }}
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main' && github.repository == 'jdfwarrior/transcribr'
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Validate version and runner
+        run: |
+          ./scripts/check-version.sh "$VERSION"
+          test "$(uname -m)" = arm64
+      - uses: actions/setup-go@v6
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: command -v ffmpeg >/dev/null || brew install ffmpeg
+      - run: make check
+      - name: Build, transcribe a sample and package the binary
+        run: make package VERSION="$VERSION"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          retention-days: 3
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            dist/*.tar.gz
+            dist/SHA256SUMS
+            dist/Formula/transcribr.rb
+            build/ffmpeg-*.tar.xz
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: Publish GitHub release and update the Homebrew tap
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd dist && sha256sum -c SHA256SUMS)
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA" || {
+            echo "main changed during the build. Run the release again on the latest commit."
+            exit 1
+          }
+          mkdir -p Formula
+          cp dist/Formula/transcribr.rb Formula/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula/transcribr.rb
+          git commit -m "Update Homebrew formula for v$VERSION"
+          gh release create "v$VERSION" --target "$GITHUB_SHA" --generate-notes \
+            "dist/transcribr-$VERSION-darwin-arm64.tar.gz" dist/SHA256SUMS build/ffmpeg-*.tar.xz
+          git push origin HEAD:main

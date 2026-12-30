@@ -1,0 +1,19 @@
+class Transcribr < Formula
+  desc "Generate English subtitles for videos using offline speech recognition"
+  homepage "https://github.com/jdfwarrior/transcribr"
+  url "https://github.com/jdfwarrior/transcribr/releases/download/v@VERSION@/transcribr-@VERSION@-darwin-arm64.tar.gz"
+  version "@VERSION@"
+  sha256 "@SHA256@"
+
+  depends_on arch: :arm64
+  depends_on macos: :sequoia
+
+  def install
+    bin.install "transcribr"
+  end
+
+  test do
+    assert_equal version.to_s, shell_output("#{bin}/transcribr --version").strip
+    assert_match "MOVIE.en.srt", shell_output("#{bin}/transcribr --help 2>&1")
+  end
+end

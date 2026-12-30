@@ -1,0 +1,104 @@
+# One word or phrase per line. Matching ignores case and apostrophes.
+ass
+asses
+asshole
+assholes
+asshat
+asswipe
+badass
+bastard
+bastards
+bitch
+bitches
+bitching
+bitchin
+bitchy
+bullshit
+bullshitting
+chickenshit
+cock
+cocks
+cocksucker
+cocksuckers
+cock sucker
+crap
+crappy
+cunt
+cunts
+dammit
+damn
+damned
+damnit
+damning
+damn it
+dick
+dicks
+dickhead
+dickheads
+dipshit
+dogshit
+douche
+douchebag
+dumbass
+dumbasses
+dumbshit
+fuck
+fucks
+fucked
+fucking
+fuckin
+fucker
+fuckers
+fuckface
+fuckhead
+fuckup
+clusterfuck
+goddamn
+goddammit
+goddamned
+god damn
+god damned
+hell
+horseshit
+jackass
+jackasses
+motherfucker
+motherfuckers
+motherfucking
+motherfuckin
+motherfucked
+mother fucker
+mother fuckers
+mother fucking
+mother fuckin
+mothafucker
+piss
+pisses
+pissed
+pissing
+prick
+pricks
+pussy
+pussies
+shit
+shits
+shitting
+shittin
+shitty
+shithead
+shitheads
+shitshow
+shitstorm
+shitless
+shitload
+shithole
+shitholes
+slut
+sluts
+smartass
+sonofabitch
+son of a bitch
+sons of bitches
+twat
+whore
+whores

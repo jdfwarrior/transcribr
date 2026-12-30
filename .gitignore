@@ -1,0 +1,6 @@
+/build/
+/dist/
+/transcribr
+/bundle/*
+!/bundle/README.txt
+.DS_Store

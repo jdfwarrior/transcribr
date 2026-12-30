@@ -1,0 +1,12 @@
+cmake_minimum_required(VERSION 3.16)
+project(transcribr_recognizer LANGUAGES C CXX)
+set(TRANSCRIBE_BUILD_TESTS OFF CACHE BOOL "")
+set(TRANSCRIBE_BUILD_EXAMPLES OFF CACHE BOOL "")
+set(TRANSCRIBE_BUILD_SHARED OFF CACHE BOOL "")
+set(GGML_METAL_EMBED_LIBRARY ON CACHE BOOL "")
+add_subdirectory("${ENGINE_SOURCE}" engine)
+# The upstream target uses CMAKE_SOURCE_DIR/include even as a subproject.
+target_include_directories(transcribe PUBLIC "${ENGINE_SOURCE}/include")
+add_executable(recognize recognize.cpp)
+target_compile_features(recognize PRIVATE cxx_std_17)
+target_link_libraries(recognize PRIVATE transcribe)
