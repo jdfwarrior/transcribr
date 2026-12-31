@@ -156,3 +156,19 @@ make release VERSION=0.1.0  # Push main and start the release workflow
 The [release workflow](.github/workflows/release.yml) tests and packages the binary on Apple Silicon, publishes the archive, checksum and matching FFmpeg source on GitHub Releases, then commits `Formula/transcribr.rb` to this repository. The tap and the CLI share one repository.
 
 Follow the workflow link printed by `make release`. After it succeeds, run `git pull --ff-only` to bring the generated formula into your checkout. For the next release, commit your changes and run `make release VERSION=0.1.1` with a higher version number.
+
+## Automatic Apple Silicon builds
+
+Every branch or tag push runs checks, builds the standalone executable on macOS 15 ARM64, and tests it with real speech. You can also start a build with **Run workflow**. Pull request runs perform checks only.
+
+Open [Apple Silicon build](https://github.com/jdfwarrior/transcribr/actions/workflows/test.yml), select the successful run for your commit, and download **transcribr-darwin-arm64** under **Artifacts**. Builds are kept for seven days. The executable reports `dev-` followed by the first 12 characters of the commit SHA.
+
+Unzip the artifact, then run these commands from its `dist` directory.
+
+```sh
+shasum -a 256 -c SHA256SUMS
+tar -xzf transcribr-darwin-arm64.tar.gz
+./transcribr --version
+```
+
+Use `make release VERSION=0.1.0` with the next version for a permanent GitHub release and Homebrew update.

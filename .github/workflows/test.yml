@@ -1,11 +1,13 @@
-name: Test
-on: [push, pull_request]
+name: Apple Silicon build
+on: [push, pull_request, workflow_dispatch]
 permissions:
   contents: read
 
 jobs:
   test:
     runs-on: macos-15
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "15.0"
     steps:
       - uses: actions/checkout@v6
         with:
@@ -14,5 +16,28 @@ jobs:
         with:
           go-version-file: go.mod
           cache: false
+      - run: test "$(uname -m)" = arm64
       - run: command -v ffmpeg >/dev/null || brew install ffmpeg
       - run: make check
+      - name: Build, smoke test and package
+        if: github.event_name != 'pull_request'
+        shell: bash
+        run: |
+          version="dev-${GITHUB_SHA:0:12}"
+          make smoke VERSION="$version"
+          test "$(dist/transcribr --version)" = "$version"
+          cd dist
+          COPYFILE_DISABLE=1 tar -cf - transcribr | gzip -1 > transcribr-darwin-arm64.tar.gz
+          shasum -a 256 transcribr-darwin-arm64.tar.gz > SHA256SUMS
+      - name: Upload Apple Silicon build
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: transcribr-darwin-arm64
+          retention-days: 7
+          compression-level: 0
+          if-no-files-found: error
+          path: |
+            dist/transcribr-darwin-arm64.tar.gz
+            dist/SHA256SUMS
+            build/ffmpeg-*.tar.xz
